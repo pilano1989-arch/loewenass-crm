@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {fixture,actor,customer,other,admin,advisor,modulePath,extract} from './helpers/lifecycle-db.mjs';
+import {emptyAdvice,adviceToText,parseAdviceText} from '../lib/advice-model.mjs';
+const read=name=>readFile(new URL('../supabase/'+name,import.meta.url),'utf8');
+const [master,notes,journal,migration]=await Promise.all([read('LoewenAss_V25_Stammdaten_und_Ziele.sql'),read('LoewenAss_V32_Beratungsnotizen_und_Stammdatenfreigabe.sql'),read('LoewenAss_V35_Betriebstagebuch.sql'),read('migrations/20261103222234_advice_workspace_v78.sql')]);
+
+test('advice workflow enforces assignment, preserves old note privacy, supports conflict-safe editing and existing journal/lifecycle',{skip:!modulePath},async t=>{
+  const db=await fixture(t);
+  await db.exec('alter table profiles add column if not exists archived_at timestamptz;');
+  const table=master.match(/create table if not exists public\.la_customer_master_data_v25 \([\s\S]*?\n\);/)[0];
+  await db.exec(table+' alter table la_customer_master_data_v25 add column if not exists birth_date date;');
+  await db.exec(notes.slice(notes.indexOf('create table if not exists public.la_consultation_notes_v32'),notes.indexOf('-- 3. Privater Supabase')));
+  await db.exec(journal.slice(journal.indexOf('create table if not exists public.la_operations_log_v35'),journal.indexOf('-- 2. Serverseitiger')));
+  await db.exec("create function auth.role() returns text language sql stable as $$select 'authenticated'::text$$;"+extract(journal,'private.la_v35_capture_change')+' create trigger la_v35_audit_change after insert or update or delete on la_consultation_notes_v32 for each row execute function private.la_v35_capture_change();');
+  await db.exec(migration);
+  await db.query("insert into la_customer_master_data_v25(customer_id,first_name,last_name,iban) values($1,'QA','Kundin','DE89370400440532013000')",[customer]);
+  const oldId=(await db.query("insert into la_consultation_notes_v32(customer_id,title,note,created_by,updated_by) values($1,'Private Altakte','PRIVATE HISTORIC TEST NOTE',$2,$2) returning id",[customer,admin])).rows[0].id;
+  const call=async(action,{cid=null,id=null,expected=null,data={},query=''}={})=>(await db.query('select public.la_advice_workspace_v78($1,$2,$3,$4,$5,$6) as result',[action,cid,id,expected,data,query])).rows[0].result;
+
+  await actor(db,advisor);
+  const search=await call('search');assert.deepEqual(search.customers.map(row=>row.id),[customer]);
+  const context=await call('context',{cid:customer});assert.equal(context.master.first_name,'QA');assert.ok(!('iban'in context.master));assert.equal(context.documents.length,0);
+  await assert.rejects(call('context',{cid:other}),error=>error.code==='42501');
+  await assert.rejects(call('get',{id:oldId}),error=>error.code==='42501');
+  assert.equal((await db.query('select id from la_consultation_notes_v32')).rows.length,0,'Existing staff-only note policies stay intact');
+  const draft={...emptyAdvice(),name:'QA Kundin',notes:'Synthetischer Prüfvermerk'};
+  const id=crypto.randomUUID();let saved=await call('save',{cid:customer,id,data:draft});
+  assert.equal(saved.text,adviceToText(draft));assert.deepEqual(parseAdviceText(saved.text),draft);
+  assert.equal((await call('save',{cid:customer,id,data:draft})).id,id,'Retried create does not duplicate');
+  const first=saved.updatedAt;draft.notes='Geänderter synthetischer Vermerk';saved=await call('save',{cid:customer,id,expected:first,data:draft});
+  await assert.rejects(call('save',{cid:customer,id,expected:first,data:{...draft,notes:'Stale overwrite'}}),error=>error.code==='40001');
+  await assert.rejects(call('export',{id,expected:first}),error=>error.code==='40001');
+  await call('export',{id,expected:saved.updatedAt});
+  assert.equal((await call('get',{id})).text,adviceToText(draft));
+  await actor(db,admin);
+  const row=(await db.query('select * from la_consultation_notes_v32 where id=$1',[id])).rows[0];assert.equal(row.created_by,advisor);assert.equal(row.updated_by,advisor);
+  await assert.rejects(call('save',{cid:other,id,expected:saved.updatedAt,data:draft}),error=>error.code==='42501','Documents cannot be moved to another customer');
+  await db.exec('reset role');
+  const audit=(await db.query("select event_type,actor_id,customer_id,details from la_operations_log_v35 where event_type='advice_pdf_generated'")).rows;
+  assert.equal(audit.length,1);assert.equal(audit[0].actor_id,advisor);assert.equal(audit[0].customer_id,customer);assert.equal(audit[0].details,null);
+  await actor(db,customer);await assert.rejects(call('search'),error=>error.code==='42501');
+  await db.exec('reset role');await db.query('update profiles set is_active=false where id=$1',[advisor]);
+  await actor(db,advisor);await assert.rejects(call('search'),error=>error.code==='42501');
+  await db.exec('reset role');await db.exec('set role anon');await assert.rejects(call('search'),error=>error.code==='42501');
+});

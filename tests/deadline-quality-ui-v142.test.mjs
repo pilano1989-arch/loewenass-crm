@@ -1,0 +1,11 @@
+import test,{after} from 'node:test';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {createServer} from 'vite';
+const root=fileURLToPath(new URL('..',import.meta.url)),vite=await createServer({appType:'custom',configFile:false,root,resolve:{alias:{'@':root}},server:{middlewareMode:true,hmr:false}});after(()=>vite.close());
+const {DeadlineReviewFields,deadlineReviewStates}=await vite.ssrLoadModule('/app/crm-deadline-review.tsx');
+const value={id:'review',case_id:'case',deadline_detected_at:'2026-11-19T12:00:00Z',deadline_review_result:'',deadline_customer_effects:'',deadline_occurrences:[{due_at:'2026-11-19T10:00:00Z',source:'Originalschreiben <sicher>',detected_at:'2026-11-19T12:00:00Z',deadline_revision:1}]};
+test('automatic detection stays separate from the human finding and preserves a link to the original case',()=>{
+ const html=renderToStaticMarkup(React.createElement(DeadlineReviewFields,{value,onChange(){}}));assert(html.includes('erst anhand der Nachweise geprüft'));assert(html.includes('value="" selected=""'));assert(html.includes('Frist tatsächlich versäumt'));assert(html.includes('Kein tatsächliches Fristversäumnis'));assert(html.includes('page=customers&amp;case=case'));assert(html.includes('Originalschreiben &lt;sicher&gt;'));assert(html.includes('Erkannte Fristen (1)'));
+});
+test('saved assessment and customer consequences remain visible and completion requires evidence',()=>{
+ const html=renderToStaticMarkup(React.createElement(DeadlineReviewFields,{value:{...value,deadline_review_result:'not_missed',deadline_customer_effects:'Versandbeleg geprüft; keine Kundenfolgen erkennbar.'},onChange(){}}));assert(html.includes('value="not_missed" selected=""'));assert(html.includes('Versandbeleg geprüft'));assert(html.includes('Prüfdatum und Nachweis'));assert(html.includes('schließt diesen Check nicht automatisch'));assert.equal(deadlineReviewStates.closed,'Prüfung abgeschlossen');
+});
+test('ordinary QM actions receive no additional deadline fields or process steps',()=>{assert.equal(renderToStaticMarkup(React.createElement(DeadlineReviewFields,{value:{id:'ordinary'},onChange(){}})),'');});

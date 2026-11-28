@@ -1,0 +1,2 @@
+import type { MetadataRoute } from "next";
+export default function manifest(): MetadataRoute.Manifest { return { id: "/", name: "LöwenAss Kundenportal", short_name: "LöwenAss", description: "Das persönliche Finanzportal der Löwen Assurance GmbH.", start_url: "/", scope: "/", display: "standalone", orientation: "portrait-primary", background_color: "#f3f6f8", theme_color: "#092e5d", lang: "de-DE", categories: ["finance", "business"], icons: [{ src: "/loewenass-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] }; }

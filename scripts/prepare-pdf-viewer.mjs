@@ -1,0 +1,15 @@
+import {cp,mkdir,readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {PDFJS_VERSION} from '../lib/pdf-preview-config.mjs';
+const require=createRequire(import.meta.url);
+const packagePath=require.resolve('pdfjs-dist/package.json');
+const root=path.dirname(packagePath),{version}=JSON.parse(await readFile(packagePath,'utf8'));
+if(version!==PDFJS_VERSION)throw Error('PDF preview engine and worker versions must match.');
+const target=path.resolve('public/pdfjs',version);
+await mkdir(target,{recursive:true});
+await cp(path.join(root,'build/pdf.min.mjs'),path.join(target,'pdf.min.mjs'));
+await cp(path.join(root,'build/pdf.worker.min.mjs'),path.join(target,'pdf.worker.min.mjs'));
+for(const name of ['cmaps','standard_fonts','wasm'])await cp(path.join(root,name),path.join(target,name),{recursive:true});
+await cp(path.join(root,'LICENSE'),path.join(target,'LICENSE'));
+console.log('Local PDF preview assets prepared: '+version);

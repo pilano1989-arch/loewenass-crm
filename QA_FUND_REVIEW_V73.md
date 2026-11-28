@@ -1,0 +1,9 @@
+# V73 – Fondsprüfung per Klick
+
+02.11.2026. App-Button und Status ausschließlich im bestehenden Verwaltungsbereich; Admin/Backoffice serverseitig nach aktueller aktiver Profilrolle geprüft. Kunde, Berater, gesperrter Mitarbeiter und anonymer Zugriff werden abgewiesen. Kein direkter Browserzugriff auf Steuerung oder Worker. Keine Preis-/Monatseingaben, keine Zugangsdaten in der Oberfläche. Bestehender V41-Import unverändert.
+
+Drei ausführbare PGlite-Tests bestanden ohne Skips: Rollen-/Tabellen-/Workergrenzen; doppelte Anforderungen und Claims, falsche Abschluss-Lease, Quellenblockade und Cooldown; Wiederaufnahme abgelaufener Lease und Ablehnung alten Abschlusses. Explizite service_role-RLS-Policy für die Betriebssteuerung. Alle Privilegien entzogen und nur erforderliche RPC-Funktionen freigegeben; öffentliche SECURITY-INVOKER-Hülle, private rollenprüfende Umsetzung mit leerem search_path.
+
+Migration produktiv angewandt. Produktiver Übergabetest im SQL-BEGIN/ROLLBACK: queued → claim → running → doppelte Übernahme abgewiesen → blocked-Ergebnis → vollständiger Rollback. Danach anon_can_request=false und client_can_run_worker=false belegt. Keine Kundenwerte, Kundendokumente oder E-Mails verwendet. Bestehende Automatik nativ auf stündliche Anforderungsübernahme aktualisiert und Steuerung aktiviert. Produktiver Leerlauftest claimed=false, keine Recherche. Die planmäßige tatsächliche Ausführung durch ChatGPT und die interaktive Browserbedienung sind damit noch nicht als durchgelaufen bewiesen.
+
+Produktionsbuild erfolgreich. Sicherheitsberater geprüft; bestehende Kategorien/Befunde unverändert. Kein allgemeines Sicherheits-/Datenschutzzertifikat behauptet. Die monatlichen Quellenregeln bleiben verbindlich; Oktober ist nicht freigegeben, November noch nicht abgeschlossen. Chat-Auswahl erfordert weiterhin die Bearbeitung der ausgelösten Nutzernachricht und ist kein direkter Browserzugriff auf den Worker.

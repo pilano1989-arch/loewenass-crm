@@ -1,0 +1,10 @@
+import {createClient} from '@supabase/supabase-js';
+import nodemailer from 'nodemailer';
+import {createSmtpMailer,smtpOptions} from '../_shared/smtp-core.mjs';
+import {createExitNoticeHandler} from './handler.mjs';
+const env=(key:string)=>Deno.env.get(key)||'';
+const url=env('SUPABASE_URL'),secret=env('SUPABASE_SERVICE_ROLE_KEY')||JSON.parse(env('SUPABASE_SECRET_KEYS')||'{}').default;
+const service=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
+const password=env('OFFBOARDING_SMTP_PASSWORD');
+const mailer=createSmtpMailer({client:service,transport:nodemailer.createTransport(smtpOptions(password)),configured:Boolean(password)});
+Deno.serve(createExitNoticeHandler({auth:service.auth,mailer,region:env('SB_REGION'),clientForToken:(token:string)=>createClient(url,env('SUPABASE_ANON_KEY')||secret,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+token}}})}));

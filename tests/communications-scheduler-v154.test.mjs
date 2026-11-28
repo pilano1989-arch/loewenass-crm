@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createScheduledCommunicationsHandler} from '../supabase/functions/communications-scheduled/handler.mjs';
+const secret='a'.repeat(64);
+test('scheduler refuses browser/unknown credentials and checks every recipient before dispatch',async()=>{
+ const calls=[],sent=[];const handler=createScheduledCommunicationsHandler({region:'eu-central-1',client:{rpc:async(name,p)=>{calls.push([name,p]);if(p.p_data.job_secret!==secret)return{error:{code:'42501'}};return{data:p.p_action==='claim'?[{id:'a'},{id:'b'}]:p.p_data.id==='a'?{to:'synthetic@example.invalid',subject:'Newsletter',text:'Frozen approved message',key:'frozen-key'}:null};}},mailer:{send:async(...args)=>sent.push(args)}});
+ const req=(body,origin)=>new Request('https://synthetic.invalid',{method:'POST',headers:{'content-type':'application/json',...(origin?{origin}:{}),},body:JSON.stringify(body)});
+ assert.equal((await handler(req({jobSecret:'b'.repeat(64)}))).status,401);assert.equal((await handler(req({jobSecret:secret,to:'intruder@example.invalid'}))).status,401);assert.equal((await handler(req({jobSecret:secret},'https://evil.invalid'))).status,403);const r=await handler(req({jobSecret:secret}));assert.equal(r.status,200);assert.deepEqual(await r.json(),{accepted:1,stopped:1,unconfirmed:0});assert.equal(sent.length,1);assert.equal(sent[0][0],'synthetic@example.invalid');assert.equal(calls.filter(x=>x[1].p_action==='authorize').length,2);
+});

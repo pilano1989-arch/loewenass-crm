@@ -1,0 +1,35 @@
+# CRM-Einstieg und Hilfe
+
+Löwen Assurance · Bedienstand V110 · 12.11.2026 · Kursfassung 2
+
+Über **CRM-Einstieg & Hilfe** unten in der Navigation öffnen Admin, Backoffice und Vertriebspartner ihre persönliche Systemeinführung. Ein einmaliger Einstiegshinweis kann ausgeblendet werden. Er öffnet den Kurs nicht ungefragt. Kundenkonten erhalten diesen internen Leitfaden nicht.
+
+Die ersten sechs Themen führen durch Arbeitsplatz, Kundensuche, Vorgangsbearbeitung, Dokumente, Kundenkommunikation und Arbeitsplatzsperre. Über **Thema auswählen** sind alle weiteren für die eigene Rolle vorgesehenen Bereiche erreichbar: Verträge und Stammdaten, Schäden, Angehörige beziehungsweise Unternehmensmitarbeiter, Portale und Beratung, Partner-Onboarding, Schlüsselverwaltung und die ausdrücklich als Demo gekennzeichneten Teamfunktionen. Admin und Backoffice erhalten zusätzlich Qualitätssicherung, Head Quarter, Berechtigungen, Kunden-App und Zugangsende, Fondsverwaltung und Empfehlungen; das Betriebstagebuch ist ausschließlich im Adminkurs enthalten.
+
+Jedes Thema nennt den Weg im CRM, die Arbeitsschritte und eine praktische Übung. **Bereich öffnen** führt in den passenden vorhandenen Arbeitsbereich und schließt die Hilfe. Bei ungespeicherten Kundeneingaben bleibt die bestehende Rückfrage wirksam. Für die Rückkehr zum Leitfaden erneut den Hilfebutton nutzen. Ein Lernhaken wird durch das Öffnen einer Funktion nicht automatisch gesetzt.
+
+**Selbst geübt & weiter** speichert die persönliche Bestätigung und öffnet das nächste Thema. **Überspringen** liest ohne Bestätigung weiter. **Als offen markieren** hebt eine eigene Bestätigung auf. Der Lernstand liegt zentral im CRM und bleibt geräteübergreifend erhalten. Rollen haben getrennte Lernstände; fremde Lernstände sind über diese Funktion nicht zugänglich. Bei parallelen Änderungen den Stand aktualisieren und die gewünschte Markierung erneut setzen; vorhandene Änderungen werden nicht still überschrieben. Neue Kursfassungen werden getrennt geführt.
+
+Diese Selbstbestätigung ist keine fachliche Qualifikation, keine ISO-Freigabe und kein Ersatz für eine begleitete Praxisprüfung. Die zuständige Führungskraft dokumentiert praktische Freigaben weiterhin im **Partner-Onboarding**. Zum Üben keine erfundenen Kunden, echte Nachrichten, Vertragsänderungen oder Freigaben im Produktivbestand erzeugen. Geeignete Übungsvorgänge mit der einarbeitenden Person vereinbaren.
+
+Der Kurs beschreibt den tatsächlichen Funktionsstand: Asana ist nicht automatisch verbunden, Calendly-Termine werden im Vorgang bestätigt, ProvenExpert-Bewertungen trägt der Admin nach der E-Mail ein, Teamansicht und Teamnachrichten sind Demos. Der Lernstand wird erst nach bestätigtem Speichern als geändert angezeigt. Fehler bleiben sichtbar und lassen sich über **Lernstand aktualisieren** erneut prüfen.
+
+Änderungen des persönlichen Lernstands werden mit handelnder Person, Zeitpunkt und geänderten Feldnamen im geschützten Betriebstagebuch erfasst. Kursveröffentlichungen und Softwareänderungen erzeugen keine Journaleinträge. Die Lernstände der Kursfassung 1 bleiben getrennt erhalten. Start, anpassbare Navigationsbreite, Kundenübersicht mit direkter Stammdatenbearbeitung, Teamliste und Teamstruktur, eigenständige Qualitätssicherung, Pflichtanzeigen, ISO-Prüfregister und Dokumentenlenkung sind in Kursfassung 2 erläutert; Einzelheiten stehen in LA-HB-CRM-MANAGEMENT-001.
+
+Die Dokumentenlenkung gliedert Beratungsvorlagen in **01 Strategiegespräch**, **02 Ausarbeitung**, **03 Konzeptgespräch** und **04 Laufende Betreuung**. FO kennzeichnet Formulare, IB Informationsblätter und UP Unterlagenpakete. Die Vorschau-Downloads verwenden dieselben Kürzel. Fehlende PDFs sind als Platzhalter erkennbar. Weitere Dokumente werden über Dokument erfassen einem Bereich zugeordnet; Freigaben werden weiterhin ausdrücklich dokumentiert.
+
+**AK – Kundenakquise** ist ein eigener Bereich in der Dokumentenlenkung. Über **Dokument erfassen → Dokumentbereich → AK Kundenakquise** wird eine Akquiseunterlage aufgenommen. Unter **Dokumentart** zum Beispiel **PR Präsentation**, **IB Informationsblatt** oder **FO Formular** auswählen; das Kürzel wird entsprechend vorbereitet, etwa **AK-PR_Unternehmensvorstellung**. Unter **Team → Partner-Onboarding → Akquise & Gesprächsführung** stehen aktuell freigegebene AK-Fassungen zur Verfügung. Admin und Backoffice können über **Unterlage hinterlegen** einen Entwurf speichern und danach PDF oder PPTX bis 25 MB direkt zu dieser Fassung hochladen. Die Freigabe bestätigt Admin; ältere Fassungen bleiben als Nachweis erhalten. Weitere externe Dateien werden über einen eindeutigen Ablageort oder Datei-Link zugeordnet.
+
+**Dokumentarten:** SKR für Skript und FL für Flyer ergänzen FO, IB, PR, UP und DO. Materialbestellungen bleiben FO. AK kennzeichnet Akquise, SO Sonstige; die Beratungsbereiche 01 bis 04 bleiben getrennt.
+
+**Verwaltung → Bestellungen:** Alle internen Rollen erfassen eigenen Materialbedarf im konfigurierbaren Onlineformular ohne sichtbare SO- oder Kategoriekennzeichnung. Vertriebspartner geben mit Datum ans Backoffice weiter. Das Backoffice prüft und gibt an die Geschäftsführung weiter. Erst nach deren Freigabe darf bestellt und die tatsächliche Ausführung mit Datum und Nachweis bestätigt werden. Eigene Bestellungen des Backoffice gehen direkt zur Geschäftsführung; die Geschäftsführung gibt eigene Bestellungen selbst frei. Der Head-Quarter-Direktzugriff öffnet denselben Bereich. Kundendaten werden dafür nicht benötigt.
+
+**Formular konfigurieren:** Admin gestaltet bis zu zwölf Felder mit Bezeichnung, Art, Pflichtangabe und gegebenenfalls Auswahlmöglichkeiten. Änderungen erhalten eine neue Formularfassung; vorhandene Bestellungen behalten ihre verwendete Fassung. Entwürfe bleiben persönlich, Rückgaben werden begründet, Bestellinhalte und Entscheidungen bleiben im Bestellverlauf nachweisbar. Die CRM-interne Weitergabe versendet keine E-Mail und löst keine Lieferantenbestellung aus.
+
+**Onboarding:** Der dortige Punkt Materialbestellung verweist auf dasselbe Onlineformular. Für diesen Bezug muss die tatsächliche Anforderung des Vertriebspartnervertrags zuvor bestätigt sein; allgemeine Materialbestellungen bleiben davon unabhängig.
+
+**Sonstige (SO):** Allgemeine Unternehmensunterlagen außerhalb der Kundenprozessschritte stehen in einem eigenen Dokumentbereich. Neue IDs können etwa SO-FO_Organisationsformular oder SO-SKR_Interner_Leitfaden lauten. Bisherige allgemeine Kürzel und Freigaben bleiben erhalten.
+
+## Geschützte Verwaltungsaktionen
+
+Mitarbeiterzugriffe auf Benutzerverwaltung und Kundenexporte setzen zusätzlich zur passenden Rolle eine gültige, entsperrte CRM-Sitzung voraus. Ist der Ruhemodus aktiv, das CRM mit der persönlichen PIN entsperren. Nach zwölf Stunden erneut anmelden. Eine bereits entsperrte Sitzung benötigt keine zusätzliche PIN. Bei einer vorübergehend nicht prüfbaren Sitzung den Vorgang später erneut laden; die Fehlermeldung bestätigt keine erfolgreiche Ausführung. Ein bloßer Tab- oder Fensterwechsel bleibt ohne zusätzliche Sperre.

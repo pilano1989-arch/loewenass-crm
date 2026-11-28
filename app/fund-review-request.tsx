@@ -1,0 +1,13 @@
+"use client";
+import {useCallback,useEffect,useState} from 'react';
+import {Button} from '@/components/ui/button';
+import {getSupabaseClient} from './supabase';
+type Review={enabled:boolean;state:string;target_month:string|null;result_note:string|null;requested_at:string|null;checked_at:string|null};
+const labels:Record<string,string>={idle:'Bereit',queued:'Prüfung angefordert',running:'Quellenprüfung läuft',published:'Kurspaket veröffentlicht',blocked:'Nachweise fehlen',failed:'Technische Prüfung erforderlich'};
+export function FundReviewRequest(){
+ const [review,setReview]=useState<Review|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const load=useCallback(async()=>{try{const c=await getSupabaseClient();const r=await c.rpc('la_fund_review_v73',{p_request:false});if(r.error)throw r.error;setReview(r.data);setError('');}catch{setError('Die Quellenprüfung konnte nicht geladen werden. Bitte erneut versuchen.');}},[]);
+ useEffect(()=>{void load();const id=setInterval(()=>void load(),60000);return()=>clearInterval(id);},[load]);
+ const request=async()=>{if(busy)return;setBusy(true);setError('');try{const c=await getSupabaseClient();const r=await c.rpc('la_fund_review_v73',{p_request:true});if(r.error){setError(r.error.message==='review_cooldown'?'Eine neue Anforderung ist nach 15 Minuten möglich.':r.error.message==='review_not_enabled'?'Die Quellenprüfung ist noch nicht aktiviert.':'Anforderung fehlgeschlagen. Bitte erneut versuchen.');return;}setReview(r.data);}catch{setError('Keine Bestätigung erhalten. Bitte den Status aktualisieren; erneutes Klicken erzeugt keinen doppelten Auftrag.');}finally{setBusy(false);}};
+ return <div className="mt-4 border-t border-[#c2d2e6] pt-4"><div className="flex flex-wrap gap-2"><Button onClick={()=>void request()} disabled={busy||!review?.enabled||['queued','running'].includes(review.state)}>{busy?'Wird angefordert …':'Fondsprüfung anfordern'}</Button><Button variant="outline" onClick={()=>void load()}>Prüfstatus aktualisieren</Button></div><p className="mt-2 text-sm leading-5">Prüfung beim nächsten stündlichen Lauf.</p>{review&&<p role="status" className="mt-2"><strong>{labels[review.state]||review.state}</strong>{review.target_month&&' · Bewertungsmonat '+review.target_month.slice(0,7).split('-').reverse().join('.')}{review.checked_at&&' · Zuletzt geprüft: '+new Date(review.checked_at).toLocaleString('de-DE',{timeZone:'Europe/Berlin'})}{review.result_note&&<span className="block">{review.result_note}</span>}{!review.enabled&&<span className="block">Quellenprüfung noch nicht aktiviert.</span>}</p>}{error&&<p role="alert" className="mt-2 text-red-800">{error}</p>}</div>;
+}

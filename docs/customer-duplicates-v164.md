@@ -1,0 +1,17 @@
+# Neuanlagen bei möglicher Dublette
+
+Bei einer möglichen doppelten Kundenakte wird keine neue Akte angelegt. Übereinstimmender normalisierter Name, E-Mail-Adresse oder ausreichend lange Rufnummer lösen eine Backoffice-Prüfung aus; gemeinsame Kontaktdaten beweisen noch keine Personenidentität. Nach Anlegen zeigt das Formular den offenen Prüfantrag. Unter Neuanlagen auf Start und in der Kundenverwaltung sehen VP ihre eigenen Anträge, Admin und Backoffice die Prüfliste. Nur das Backoffice kann freigeben. Entscheidung auswählen, kurz für den Anfragenden begründen und Entscheidung bestätigen. Neue Akte freigeben und anlegen erstellt genau eine Akte mit der vorgesehenen verantwortlichen Person. Bestehende Akte verwenden dokumentiert den Verweis, erteilt aber keine neuen Zugriffsrechte. Neuanlage ablehnen legt keine Kundenakte an. Erledigte anzeigen öffnet die bisherigen Entscheidungen; Datum und bestätigende Person bleiben nachvollziehbar. Kunden laden erscheint nur bei bestehender Zugriffsberechtigung. Änderungen im Trefferbestand erfordern eine erneute Sichtung. Bei Fehlern bleiben die Begründung und die gewählte Entscheidung erhalten.
+
+Die Sperre gilt serverseitig für die CRM-Kundenneuanlage. Ein weiterer Beratungs-/Schadenfall für eine bereits zugängliche Person bleibt möglich. Die vorgesehene Kennung eines Prüfantrags ist reserviert; neue Anläufe mit geänderten Angaben benötigen einen neuen Antrag. Freigabe und tatsächliche Aktenanlage sind atomar, wiederholte identische Bestätigungen erzeugen keine weitere Akte. Nur aktive Backoffice-Nutzer mit entsperrter CRM-Sitzung entscheiden. Admin kann nachlesen, aber hier nicht freigeben.
+
+Der Datenstand der geöffneten Prüfung bleibt bis zur Entscheidung fest. Serverseitige Trefferfingerprints und Versionen verhindern eine Entscheidung aus einer veralteten Sicht. Der Antrag enthält eigene Eingaben; fremde Trefferdetails werden dem VP nicht ausgegeben. Keine Kundenzuordnung oder Zugriffserweiterung durch Verweis auf eine bestehende Akte.
+
+Native Migration 20261122212402 aktiv. RLS, RPC- und Kernfunktionsrechte, Telefonnummern-Normalisierung und Business-Audit-Trigger nativ geprüft. 35 technische Prüfungen ohne Auslassungen bestanden. Keine neuen WARN/ERROR im Sicherheitsberater; zusätzliche INFO zur bewusst privaten Tabelle ohne direkte Policies.
+
+Synthetischer Browserdurchlauf der tatsächlichen Anlage-/Prüfbausteine: keine Akte vor Freigabe, VP ohne Freigabe, BO mit expliziter Entscheidung, Fehler erhält Begründung, erfolgreiche Freigabe erzeugt eine Akte mit Beleg und ladbarem Kunden. Keine produktive Kundenbearbeitung oder Nachricht als Test. Handbuchquellen und Onlinehilfe aktualisiert; Rollen-PDFs nicht neu erzeugt. Private Mehrnutzer-/Geräteabnahme offen.
+
+Produktionsbuild mit Fondsmanifest-, PDF-Fingerprint- und Runtime-Prüfung bestanden. Letzter TypeScript-Check, 13 einschlägige Prüfungen im Veröffentlichungslauf, Handbuchsyntax und Diff-Prüfung bestanden.
+
+Live als Website-Version 162 am 22.11.2026 um 22:32 Uhr Europe/Berlin. Quelle 8889f7364747f53227c9fc050259841c9c28f894; gespeicherte Version appgprj_6a9218d5b4a48191a399a1eeb9c7fd11~appgver_6a691778485481919e0a2fee2497494e; Deployment appgdep_6b035f64a5e08191a3c170cff94c547e erfolgreich, Runtime-Revision 2 unverändert. Veröffentlichte Kundenroute bis zum regulären CRM-Login geprüft; keine Anmeldung oder private Kundenbearbeitung.
+
+Nächste fachliche Klärung P08-D02: gemeinsamer Backoffice-Prüfauftrag bei gemeldeter Anschriftsänderung. Noch keine neue Adressänderungsautomatik implementiert.

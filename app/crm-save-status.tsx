@@ -1,0 +1,4 @@
+'use client';
+import {useSyncExternalStore} from 'react';
+import {draftSnapshot,subscribeDrafts} from './crm-customer-drafts';
+export default function CrmSaveStatus(){const snapshot=useSyncExternalStore(subscribeDrafts,draftSnapshot,()=>''),[count,saving,last,error]=snapshot.split('|');if(!snapshot)return null;const label=Number(saving)?'Wird gespeichert …':error?'Speicherung nicht bestätigt':Number(count)?'Ungespeicherte Eingaben':last?'Letzte bestätigte Speicherung: '+last:'Noch keine Speicherbestätigung in dieser Sitzung';return <div role="status" aria-live="polite" className={'mb-3 rounded-lg border px-3 py-2 text-xs '+(error?'border-red-200 bg-red-50 text-red-800':Number(count)?'border-amber-200 bg-amber-50 text-amber-900':'border-slate-200 bg-white text-slate-500')}>{label}{Number(count)>0&&' · Vor dem Wechsel speichern.'}{error&&' · Eingaben prüfen und den gespeicherten Stand neu laden.'}</div>;}

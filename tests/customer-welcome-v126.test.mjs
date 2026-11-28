@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+import {setupManagementDb} from './helpers/management-db.mjs';
+test('voluntary customer setup preserves completed steps, supports all skips, and grants no role or cross-customer access',{skip:!process.env.LOEWENASS_PGLITE_MODULE},async t=>{
+ const {db,actor,audit}=await setupManagementDb(t,process.env.LOEWENASS_PGLITE_MODULE);
+ await db.exec("create table auth.users(id uuid primary key,raw_user_meta_data jsonb);insert into auth.users values('00000000-0000-4000-8000-000000000004','{\"customer_welcome\":true}');insert into profiles values('00000000-0000-4000-8000-000000000007','customer',true,'Other','other@example.invalid',null,null)");
+ await db.exec(await fs.readFile(new URL('../supabase/LoewenAss_V126_Customer_welcome.sql',import.meta.url),'utf8'));
+ const call=async(action,data={})=>(await db.query('select public.la_customer_welcome_v126($1,$2::jsonb) r',[action,JSON.stringify(data)])).rows[0].r;
+ await actor(4);let r=await call('status');assert.equal(r.revision,0);assert.equal(r.should_start,true);assert.equal((await audit('select count(*) n from private.la_customer_welcome_v126')).rows[0].n,0,'reading status does not create a business change');
+ r=await call('step',{step:'goals',status:'done',revision:0});r=await call('step',{step:'personal',status:'skipped',revision:r.revision});assert.equal(r.completed,false);r=await call('skip_all',{revision:r.revision});assert.equal(r.completed,true);assert.equal(r.steps.goals,'done');assert.equal(r.steps.personal,'skipped');assert.equal(r.steps.contracts,'skipped');assert.equal((await call('status')).should_start,false);
+ await assert.rejects(()=>call('step',{step:'goals',status:'done',revision:0}),/geändert/);await assert.rejects(()=>call('step',{step:'role',status:'admin',revision:r.revision}),/gültigen Schritt/);await assert.rejects(()=>call('get',{customer_id:'00000000-0000-4000-8000-000000000007'}),/Ungültiger/);
+ await actor(7);assert.equal((await call('get')).revision,0);await actor(3);await assert.rejects(()=>call('get'),/Kundenkonto/);await actor(0,'anon');await assert.rejects(()=>call('get'),/permission denied/);await assert.rejects(()=>db.query('select * from private.la_customer_welcome_v126'),/permission denied/);
+ const log=await audit("select actor_id,changed_fields,details from la_operations_log_v35 where subject_type='la_customer_welcome_v126'");assert(log.rows.length>=3);assert(log.rows.every(r=>r.actor_id==='00000000-0000-4000-8000-000000000004'));assert(log.rows.some(r=>r.changed_fields.includes('steps')));assert(!JSON.stringify(log.rows).includes('customer_welcome\":true'));
+});

@@ -1,0 +1,17 @@
+'use client';
+import {useCallback,useEffect,useRef,useState} from 'react';import type {CSSProperties,PointerEvent} from 'react';
+import {useSidebar} from '@/components/ui/sidebar';import {SIDEBAR_MIN,SIDEBAR_DEFAULT,sidebarMaximum,sidebarWidth,sidebarWidthKey,keyboardSidebarWidth} from './crm-sidebar-size.mjs';
+export function useCrmSidebarWidth(userId:string){
+ const [preferred,setPreferred]=useState(SIDEBAR_DEFAULT),[viewport,setViewport]=useState(1280),[dragging,setDragging]=useState(false);
+ useEffect(()=>{try{setPreferred(sidebarWidth(localStorage.getItem(sidebarWidthKey(userId))));}catch{setPreferred(SIDEBAR_DEFAULT);}const resized=()=>setViewport(window.innerWidth);resized();window.addEventListener('resize',resized);return()=>window.removeEventListener('resize',resized);},[userId]);
+ const change=useCallback((value:number)=>{const width=sidebarWidth(value,window.innerWidth);setPreferred(width);try{localStorage.setItem(sidebarWidthKey(userId),String(width));}catch{/* Layout stays usable if browser persistence is unavailable. */}},[userId]);
+ return {width:sidebarWidth(preferred,viewport),maximum:sidebarMaximum(viewport),change,dragging,setDragging,style:{'--sidebar-width':`${sidebarWidth(preferred,viewport)}px`} as CSSProperties};
+}
+export function CrmSidebarSizer({width,maximum,onChange,onDragging}:{width:number;maximum:number;onChange:(value:number)=>void;onDragging:(dragging:boolean)=>void}){
+ const {isMobile,state}=useSidebar(),drag=useRef<{id:number;x:number;width:number;cursor:string;selection:string}|null>(null);
+ const restore=useCallback(()=>{const start=drag.current;if(!start)return;drag.current=null;document.body.style.cursor=start.cursor;document.body.style.userSelect=start.selection;onDragging(false);},[onDragging]);
+ useEffect(()=>{window.addEventListener('blur',restore);return()=>{window.removeEventListener('blur',restore);restore();};},[restore]);
+ if(isMobile||state!=='expanded')return null;
+ const finish=(e:PointerEvent<HTMLDivElement>)=>{if(drag.current?.id!==e.pointerId)return;restore();if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
+ return <div role="separator" aria-label="Navigationsbreite anpassen" aria-orientation="vertical" aria-valuemin={SIDEBAR_MIN} aria-valuemax={maximum} aria-valuenow={width} tabIndex={0} title="Navigation ziehen · Pfeiltasten ändern die Breite · Doppelklick setzt zurück" className="absolute inset-y-0 right-0 z-30 hidden w-2 cursor-col-resize touch-none items-center justify-center outline-none hover:bg-white/15 focus-visible:bg-white/20 md:flex" onDoubleClick={()=>onChange(SIDEBAR_DEFAULT)} onKeyDown={e=>{const next=keyboardSidebarWidth(e.key,width,window.innerWidth,e.shiftKey);if(next!==null){e.preventDefault();onChange(next);}}} onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,width,cursor:document.body.style.cursor,selection:document.body.style.userSelect};document.body.style.cursor='col-resize';document.body.style.userSelect='none';onDragging(true);}} onPointerMove={e=>{const start=drag.current;if(start?.id===e.pointerId)onChange(start.width+e.clientX-start.x);}} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={restore}><span aria-hidden="true" className="h-10 w-0.5 rounded-full bg-white/35"/></div>;
+}

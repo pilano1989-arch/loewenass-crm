@@ -1,0 +1,7 @@
+import {getSupabaseClient} from './supabase';import {withSaveFeedback} from './crm-customer-drafts';import type {SupabaseClient} from '@supabase/supabase-js';
+export type PayoutPeriod={id:string;provider:string;label:string;start_day:number;end_day:number;tone:'blue'|'slate'|'cyan'|'gold'|'violet'};
+export type PayoutSchedule={month:string;periods:PayoutPeriod[];scope:'month'|'series';revision:string};
+export type PayoutDocument={id:string;status:'pending'|'ready'|'cancelled'|'archived';recipient_id:string;month:string;title:string;file_name:string;object_key:string;mime:string;size_bytes:number;revision:number;created_at:string};
+export type PayoutBoot={can_manage:boolean;recipient_id:string;schedule:PayoutSchedule;recipients:{id:string;name:string;email:string;active:boolean}[];documents:PayoutDocument[]};
+export const payoutBucket='loewen-payout-statements-v159';
+export async function payoutRequest<T>(action:string,data:Record<string,unknown>,provider:()=>Promise<SupabaseClient>=getSupabaseClient):Promise<T>{return withSaveFeedback(!['get','document_prepare','document_cancel'].includes(action),async()=>{const c=await provider(),r=await c.rpc('la_payouts_v159',{p_action:action,p_data:data});if(r.error)throw Error(['42501','22023','40001'].includes(r.error.code)?r.error.message:'Die Auszahlung konnte nicht bestätigt werden. Bitte erneut laden.');if(!r.data)throw Error('Keine bestätigte Antwort erhalten.');return r.data;});}

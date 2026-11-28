@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {unzipSync,strFromU8} from 'fflate';
+import {PDFDocument} from 'pdf-lib';
+import {buildPackage,sha,deliveryToken,customerMail,advisorMail,validateReview,safeName,MAX_BYTES} from '../supabase/functions/customer-offboarding/package.mjs';
+import {fixture,requestId,customer} from './helpers/offboarding-mock.mjs';
+const source={data:{profile:{full_name:'Jörg Müller – Łódź',email:'test@example.test'},chat:[{body:'Danke 🙂'}]},request:{request_type:'app_only'},notes:[],files:[]};
+test('ZIP contains readable PDF, lossless UTF-8 TXT/JSON and unchanged original PDFs',async()=>{
+ const original=await (await PDFDocument.create()).save();const s={...source,files:[{id:'a',name:'../Signed.pdf',expectedHash:await sha(original)}]};
+ const p=await buildPackage(s,{notes:[],files:[{id:'a',include:true}]},async()=>original);const raw=unzipSync(p.bytes);const files=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k.slice(k.indexOf('/')+1),v]));
+ assert.deepEqual(files[p.manifest[0].name],original);assert.match(strFromU8(files['Meine_Daten.txt']),/Jörg Müller – Łódź/);assert.match(strFromU8(files['Meine_Daten.txt']),/Danke 🙂/);assert.ok((await PDFDocument.load(files['Meine_Daten.pdf'])).getPageCount()>0);assert.equal(JSON.parse(strFromU8(files['Technische_Daten/Daten.json'])).profile.full_name,source.data.profile.full_name);assert.equal(p.hash,await sha(p.bytes));
+});
+test('missing, replaced or oversized documents fail the entire package',async()=>{
+ const choice={notes:[],files:[{id:'a',include:true}]};
+ await assert.rejects(buildPackage({...source,files:[{id:'a'}]},choice,async()=>new Uint8Array()),/document_missing/);
+ await assert.rejects(buildPackage({...source,files:[{id:'a',expectedHash:'0'.repeat(64)}]},choice,async()=>new TextEncoder().encode('%PDF-TEST')),/document_checksum_mismatch/);
+ await assert.rejects(buildPackage({...source,files:[{id:'a',size:MAX_BYTES+1}]},choice,()=>{throw Error('must not download');}),/package_too_large/);
+});
+test('all original notes and files are mandatory and note edits are rejected',()=>{
+ const s={...source,notes:[{id:'n',text:'Original'}]};assert.throws(()=>validateReview(s,{notes:[],files:[]}),/review_incomplete/);
+ assert.throws(()=>validateReview(s,{notes:[{id:'n',include:false}],files:[]}),/complete_export_required/);
+ assert.throws(()=>validateReview(s,{notes:[{id:'n',include:true,text:'Redacted',reason:'Previously permitted'}],files:[]}),/notes_immutable/);
+ assert.equal(validateReview(s,{notes:[{id:'n',include:true}],files:[]}).notes[0].text,'Original');
+});
+test('token derivation is stable, scoped and not stored as plaintext',async()=>{const a=await deliveryToken('secret','one');assert.match(a,/^[a-f0-9]{64}$/);assert.equal(a,await deliveryToken('secret','one'));assert.notEqual(a,await deliveryToken('secret','two'));assert.notEqual(a,await sha(a));assert.ok(!safeName('../../a/b.pdf').includes('/'));});
+test('customer mail differentiates mandate status; advisor receives no download token or dossier',()=>{const b={request_type:'app_only',request_id:requestId,expires_at:new Date().toISOString()};assert.match(customerMail(b,'TOKEN').text,/Maklermandat.*bleiben bestehen/);assert.match(customerMail({...b,request_type:'app_and_mandate'},'TOKEN').text,/danken Ihnen/);assert.doesNotMatch(advisorMail(b).text,/TOKEN|unterlagen#|token_hash|customer@example/);assert.match(advisorMail(b,true).text,/deaktiviert/);assert.doesNotMatch(customerMail(b,'TOKEN').text,/Daten wurden gelöscht/);});
+for(const role of ['customer','advisor'])test('nonstaff cannot access customer export: '+role,async()=>{const f=fixture({role});const r=await f.call('survey',{requestId});assert.equal(r.status,403);assert.deepEqual(f.calls,['profiles']);});
+test('inactive staff, no authentication and hostile origin are denied',async()=>{assert.equal((await fixture({active:false}).call('survey',{requestId})).status,403);const f=fixture();assert.equal((await f.call('survey',{requestId},'')).status,401);assert.equal((await f.call('survey',{requestId},'TEST','https://evil.invalid')).status,403);assert.equal(f.calls.length,0);});
+test('changed source is rejected before preparing a packet',async()=>{const f=fixture();assert.equal((await f.call('prepare',{requestId,sourceHash:'forged',selection:{notes:[],files:[]}})).status,409);assert.equal(f.tables.la_offboarding_v47.length,0);});
+test('missing mail configuration blocks release without sending messages',async()=>{const f=fixture({configured:false});const b=await f.prepare();const r=await f.release(b);assert.equal(r.status,503);assert.equal((await r.json()).error,'mail_not_configured');assert.equal(f.mails.length,0);assert.equal(b.state,'draft');});
+test('unconfirmed release and stale cleanup are blocked server-side',async()=>{const f=fixture();const b=await f.prepare();assert.equal((await f.call('release',{bundleId:b.id})).status,400);f.tables.la_offboarding_job_v47[0].last_success_at=null;assert.equal((await f.release(b)).status,503);assert.equal(f.mails.length,0);});
+test('complete prepare-preview-release sends separate emails exactly once and code protects download',async()=>{const f=fixture();const b=await f.prepare();assert.equal((await f.release(b)).status,200);assert.equal(f.mails.length,2);assert.deepEqual(f.mails[0].to,['customer@example.test']);assert.deepEqual(f.mails[1].to,['advisor@example.test']);assert.equal((await f.release(b)).status,200);assert.equal(f.mails.length,2);
+ const token=f.mails[0].text.match(/unterlagen#([a-f0-9]{64})/)[1];assert.equal(b.token_hash,await sha(token));
+ assert.equal((await f.call('download',{token,code:'000000'},'')).status,403);
+ assert.equal((await f.call('code',{token},'')).status,200);assert.equal((await f.call('code',{token},'')).status,429);
+ const code=f.mails.at(-1).text.match(/lautet: (\d{6})/)[1];f.tables.profiles.find(x=>x.id===customer).is_active=false;
+ const res=await f.call('download',{token,code},'');assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');assert.ok(Object.keys(unzipSync(new Uint8Array(await res.arrayBuffer()))).some(k=>k.endsWith('/Meine_Daten.txt')));assert.equal((await f.call('download',{token,code},'')).status,403);
+ b.expires_at=new Date(Date.now()-1000).toISOString();assert.equal((await f.call('code',{token},'')).status,404);
+});
+test('provider rejection leaves a visible incomplete release and customer active',async()=>{const f=fixture({mailFailure:true});const b=await f.prepare();assert.equal((await f.release(b)).status,503);assert.equal(b.state,'releasing');assert.equal(b.error_code,'mail_provider_rejected');assert.ok(!b.customer_mail_at&&!b.advisor_mail_at);assert.equal(f.tables.profiles.find(p=>p.id===customer).is_active,true);});
+test('revocation invalidates link; cleanup requires secret and removes only expired export copies',async()=>{const f=fixture();const b=await f.prepare();await f.release(b);const token=f.mails[0].text.match(/unterlagen#([a-f0-9]{64})/)[1];assert.equal((await f.call('discard',{bundleId:b.id})).status,200);assert.equal((await f.call('code',{token},'')).status,404);assert.equal((await f.call('cleanup',{jobSecret:'b'.repeat(64)},'')).status,401);const res=await f.call('cleanup',{jobSecret:'a'.repeat(64)},'');assert.equal(res.status,200);assert.equal(f.storage.size,0);assert.ok(b.purged_at);assert.equal(b.selection,null);assert.equal(b.customer_email,null);assert.equal(f.tables.profiles.length,2);});
+test('processing outside Frankfurt is refused before reading customer data',async()=>{const f=fixture({region:'us-west-1'});assert.equal((await f.call('survey',{requestId})).status,503);assert.equal(f.calls.length,0);});

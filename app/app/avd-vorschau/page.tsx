@@ -1,0 +1,3 @@
+'use client';
+import AvdCalculator from '@/app/avd-calculator';
+export default function AvdPreviewPage(){return <div className="min-h-dvh bg-[#f4f7fa]"><header className="border-b border-[#d4deea] bg-white px-4 py-4"><div className="mx-auto flex max-w-xl items-center gap-3"><img src="/loewenass-icon.png" alt="" className="size-10 object-contain"/><div><p className="font-serif text-xl font-semibold text-[#163a70]">Löwen Assurance</p><p className="text-sm text-slate-500">Altersvorsorgedepot · Vorschau</p></div></div></header><main className="mx-auto max-w-xl p-4 pb-8"><AvdCalculator preview profile={{id:'public-layout-preview',full_name:'Beispielkundin',email:'beispiel@example.invalid'}}/></main></div>;}

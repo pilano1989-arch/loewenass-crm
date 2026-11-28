@@ -1,0 +1,7 @@
+import {defaultWorkflowClient,type ClientProvider} from './crm-workflow-api';
+import type {Assignment,KeyTask} from './crm-team-keys';
+export type TeamLeader={id:string;name:string;email:string};
+export type TeamMember={id:string;profile_id:string|null;case_id:string|null;name:string;email:string;phone:string;role:string;status:'active'|'onboarding'|'ended';lead_id:string|null;lead_name?:string|null;lead_provisional?:boolean;level:number;revision:number;onboarding_partner_at?:string|null};
+export type TeamList={members:TeamMember[];leaders:TeamLeader[];can_manage:boolean};
+export type TeamDetail={can_manage_reporting?:boolean;member:TeamMember;leaders:TeamLeader[];can_manage:boolean;key_task:KeyTask|null;accounts?:TeamLeader[];assignments:Assignment[]};
+export async function teamRequest<T=any>(action:string,data:Record<string,unknown>={},provider:ClientProvider=defaultWorkflowClient):Promise<T>{const c=await provider(),r=await c.rpc('la_team_v119',{p_action:action,p_data:data});if(r.error)throw Error(['42501','22023','40001','23505'].includes(r.error.code)?r.error.message:'Die Teamangaben konnten nicht bestätigt werden. Bitte erneut laden.');if(r.data==null)throw Error('Keine bestätigte Antwort erhalten.');if(typeof window!=='undefined'&&!['list','get','leaders'].includes(action)){window.dispatchEvent(new Event('la-workflow-changed'));window.dispatchEvent(new Event('la-team-changed'));}return r.data;}

@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {fixture,actor,customer,other,admin,staff,advisor,modulePath,extract,requestDeletion} from './helpers/lifecycle-db.mjs';
+const read=name=>readFile(new URL('../supabase/'+name,import.meta.url),'utf8');
+const audit=await read('LoewenAss_V35_Betriebstagebuch.sql');
+const migration=await read('migrations/20261013202934_deletion_documentation_v52.sql');
+const v47=await read('migrations/20261013072647_customer_offboarding_v47.sql');
+const v51=await read('migrations/20261013200855_customer_access_deletion_v51.sql');
+async function setup(t){
+ const db=await fixture(t);
+ await db.exec(`create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create schema cron;create function cron.schedule(text,text,text) returns bigint language sql as $$ select 1::bigint $$;alter role service_role bypassrls;`);
+ await db.exec(audit.slice(audit.indexOf('create table if not exists public.la_operations_log_v35'),audit.indexOf('-- Einzige interne Schreibfunktion.')));
+ await db.exec(extract(audit,'private.la_v35_write_event'));
+ await db.exec(v47);await db.exec(v51);
+ await actor(db,customer);const req=await requestDeletion(db);
+ await actor(db,admin);await db.query("select la_review_deletion_v17($1,'approve',null)",[req.id]);
+ await db.exec('reset role');
+ await db.query("update la_deletion_requests_v17 set deletion_due_at=now()-interval '1 hour' where id=$1",[req.id]);
+ await db.exec(migration);
+ const b=(await db.query("insert into la_offboarding_v47(request_id,customer_id,created_by,state,expires_at,released_at,customer_mail_at,advisor_mail_at,retention_note,retention_review_at) values($1,$2,$3,'released',now()+interval '7 days',now()-interval '25 hours',now(),now(),'Einzelprüfung erforderlich',now()+interval '30 days') returning id",[req.id,customer,admin])).rows[0];
+ const today=(await db.query("select ((now() at time zone 'Europe/Berlin')::date+1)::text as day")).rows[0].day;
+ await db.exec(await read('migrations/20261014093321_compact_offboarding_v56.sql'));
+ await db.query("update la_offboarding_v47 set state='draft',bundle_hash=repeat('a',64),previewed_at=now(),released_at=null,customer_mail_at=null,advisor_mail_at=null where id=$1",[b.id]);
+ return {db,request:req.id,bundle:b.id,today};
+}
+const run=(name,fn)=>test(name,{skip:!modulePath},fn);
+async function approve(db,bundle,due,actorId=staff){return (await db.query('select la_record_offboarding_review_v56($1,$2,$3,$4,true) id',[bundle,actorId,'Testdaten nach Abschluss prüfen.',due])).rows[0].id;}
+run('one explicit review authorizes closure only for the matching delivered package; immutable and idempotent',async t=>{const {db,request,bundle,today}=await setup(t);const id=await approve(db,bundle,today);assert.equal(await approve(db,bundle,today),id);assert.equal((await db.query("select count(*)::int n from la_deletion_documentation_v52 where source='manual' and request_id=$1",[request])).rows[0].n,1);
+ await db.query("update la_offboarding_v47 set state='released',released_at=now()-interval '25 hours',customer_mail_at=now(),advisor_mail_at=now(),retention_note='Testdaten nach Abschluss prüfen.',retention_review_at=$2::date+interval '12 hours' where id=$1",[bundle,today]);
+ await db.query('select la_offboarding_close_v47($1,$2)',[bundle,staff]);assert.equal((await db.query('select is_active from profiles where id=$1',[customer])).rows[0].is_active,false);
+ await assert.rejects(db.exec("delete from la_deletion_documentation_v52 where source='manual'"),/unveraenderbar/);
+});
+run('browser, customer and inactive staff cannot attest a package; one calendar year inclusive is accepted',async t=>{const {db,bundle}=await setup(t);const due=(await db.query("select (((now() at time zone 'Europe/Berlin')::date+interval '1 year')::date)::text as day")).rows[0].day;
+ await approve(db,bundle,due);await assert.rejects(approve(db,bundle,due,customer),/actor_not_authorized/);
+ await actor(db,staff);await assert.rejects(approve(db,bundle,due),/permission denied/);await db.exec('reset role');
+ await db.query('update profiles set is_active=false where id=$1',[staff]);await assert.rejects(approve(db,bundle,due),/actor_not_authorized/);
+});
+run('changed bundle, missing confirmation, invalid date and audit failure block approval or closure',async t=>{const {db,bundle,today}=await setup(t);await assert.rejects(db.query('select la_record_offboarding_review_v56($1,$2,$3,$4,false)',[bundle,staff,'Testdaten nach Abschluss prüfen.',today]),/release_confirmation_required/);await assert.rejects(approve(db,bundle,'2099-01-01'),/retention_date_invalid/);
+ await approve(db,bundle,today);await db.query("update la_offboarding_v47 set bundle_hash=repeat('b',64),state='released',released_at=now()-interval '25 hours',customer_mail_at=now(),advisor_mail_at=now() where id=$1",[bundle]);await assert.rejects(db.query('select la_offboarding_close_v47($1,$2)',[bundle,staff]),/closure_documentation_incomplete/);
+ await db.exec("create function private.qa_fail_v56() returns trigger language plpgsql as $$begin raise exception 'audit_unavailable';end;$$;create trigger qa_fail_v56 before insert on la_operations_log_v35 for each row execute function private.qa_fail_v56();");await assert.rejects(approve(db,bundle,today),/audit_unavailable/);
+});

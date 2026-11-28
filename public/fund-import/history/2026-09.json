@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "status": "ready",
+  "month_end": "2026-09-30",
+  "verified_at": "2026-10-01T06:57:59Z",
+  "quotes": [
+    {
+      "isin": "LU0099574567",
+      "currency": "EUR",
+      "unit_price": 96.3,
+      "quote_date": "2026-09-30",
+      "source_url": "https://www.fidelity.lu/funds/factsheet/LU0099574567",
+      "verification_url": "https://www.fidelity.co.uk/factsheet-data/factsheet/LU0099574567-global-technology-fund/portfolio",
+      "corporate_actions_checked": true,
+      "corporate_actions": "none",
+      "corporate_action_source_url": "https://www.fidelity.lu/xapi/fund/nav/download?country=li&language=de&id=LU0099574567",
+      "verification_note": "Fidelity A-DIST-EUR, ISIN und EUR-Klasse geprüft. Fidelity UK weist 96,30 EUR zum 30.09.2026 aus; der offizielle historische Fidelity-Download enthält für September keine Ausschüttung. Keine Teilung oder Anteilsklassenänderung für den Monat festgestellt."
+    },
+    {
+      "isin": "LU0122379950",
+      "currency": "USD",
+      "unit_price": 79.12,
+      "quote_date": "2026-09-30",
+      "source_url": "https://www.blackrock.com/lu/individual/products/229338/blackrock-world-healthscience-a2-usd-fund",
+      "verification_url": "https://www.blackrock.com/varnish-api/uk-retail01-product-data/product-data/api/v1/get-fund-document?appSubType=ONE&appType=PRODUCT_PAGE&component=fundDownloadV2&locale=en_LU&portfolioId=229338&targetSite=one-lu&userType=individual",
+      "corporate_actions_checked": true,
+      "corporate_actions": "none",
+      "corporate_action_source_url": "https://www.blackrock.com/lu/individual/products/229338/blackrock-world-healthscience-a2-usd-fund",
+      "verification_note": "BlackRock A2 USD, ISIN, Originalwährung und thesaurierende Verwendung der Erträge geprüft. Historische NAV-Datei und Produktseite weisen 79,12 USD zum 30.09.2026 aus; keine Ausschüttung, Teilung oder Anteilsklassenänderung im Monat festgestellt.",
+      "fx": {
+        "usd_per_eur": 1.1355,
+        "date": "2026-09-30",
+        "source_url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2026-09-29&endPeriod=2026-09-30&format=csvdata"
+      }
+    },
+    {
+      "isin": "LU0172157280",
+      "currency": "EUR",
+      "unit_price": 95.8,
+      "quote_date": "2026-09-30",
+      "source_url": "https://www.blackrock.com/lu/individual/products/229342/blackrock-world-mining-a2-eur-fund",
+      "verification_url": "https://www.blackrock.com/varnish-api/uk-retail01-product-data/product-data/api/v1/get-fund-document?appSubType=ONE&appType=PRODUCT_PAGE&component=fundDownloadV2&locale=en_LU&portfolioId=229342&targetSite=one-lu&userType=individual",
+      "corporate_actions_checked": true,
+      "corporate_actions": "none",
+      "corporate_action_source_url": "https://www.blackrock.com/lu/individual/products/229342/blackrock-world-mining-a2-eur-fund",
+      "verification_note": "BlackRock A2 EUR, ISIN, Originalwährung und thesaurierende Verwendung der Erträge geprüft. Historische NAV-Datei und Produktseite weisen 95,80 EUR zum 30.09.2026 aus; keine Ausschüttung, Teilung oder Anteilsklassenänderung im Monat festgestellt."
+    },
+    {
+      "isin": "IE00BGV5VN51",
+      "currency": "USD",
+      "unit_price": 247.328,
+      "quote_date": "2026-09-29",
+      "source_url": "https://etf.dws.com/en-gb/IE00BGV5VN51-artificial-intelligence-big-data-ucits-etf-1c/",
+      "verification_url": "https://etf.dws.com/api/pdp/en-gb/etf/IE00BGV5VN51/performancechart",
+      "corporate_actions_checked": true,
+      "corporate_actions": "none",
+      "corporate_action_source_url": "https://etf.dws.com/en-gb/IE00BGV5VN51-artificial-intelligence-big-data-ucits-etf-1c/",
+      "verification_note": "DWS/Xtrackers 1C, ISIN, USD-NAV und kapitalisierende Ertragsverwendung geprüft. 247,328 USD ist der letzte veröffentlichte NAV im September (29.09.2026); kein Börsenkurs. Keine Ausschüttung, Teilung oder Anteilsklassenänderung im Monat festgestellt.",
+      "fx": {
+        "usd_per_eur": 1.1355,
+        "date": "2026-09-29",
+        "source_url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2026-09-29&endPeriod=2026-09-30&format=csvdata"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Löwen Assurance – aktueller Dokumentenstandard",
+  "version": "2026-11-04.2",
+  "reference_library_file_id": "libfile_53408a7139d08191b94c33fdb036aa6c",
+  "reference": "Aktuelles Dokumentenpaket: Officevorlagen und Backoffice-Prozesshandbuch; weiße Gestaltung mit blau-silbernen Linien und kleiner Bildmarke rechts.",
+  "colors": {
+    "navy": "#163A70",
+    "dark_blue": "#262A30",
+    "blue": "#163A70",
+    "teal": "#163A70",
+    "aqua": "#627185",
+    "muted": "#627185",
+    "header_label": "#627185",
+    "panel": "#E8EDF3",
+    "silver": "#A8AFB8",
+    "paper": "#FFFFFF"
+  },
+  "typography": {
+    "headings": "Palatino Linotype",
+    "headings_pdf_reference_fallback": "P052",
+    "regular": "Arial",
+    "regular_pdf_reference_fallback": "Liberation Sans"
+  },
+  "logo": "assets/documents/loewen-assurance-mark.png",
+  "rules": [
+    "Weißer Hintergrund; keine vollflächig dunkle Kopfzeile.",
+    "Schmale blaue und silberne Akzentlinie oben links; kleiner blauer Akzent unten rechts.",
+    "Kleine Bildmarke oben rechts; keine große Bildmarke links.",
+    "Blaue Serifentitel wie in der bestätigten Officevorlage; Fließtext in Arial.",
+    "Tabellen mit dunkelblauem Tabellenkopf und dezenten hellblauen Zeilen.",
+    "Zurückhaltende Fußzeile mit Dokumentcode, Version, Datum, Rolle und Seitenzahl.",
+    "Löwen Assurance ohne GmbH-Zusatz; unveränderte Fremdunterlagen ausgenommen.",
+    "Die Bedürfnispyramide ist eine fachliche Spezialvorlage und keine Referenz für allgemeine Handbücher.",
+    "Spezialschriften bestehender Originale wie Grandview Display erhalten."
+  ]
+}
