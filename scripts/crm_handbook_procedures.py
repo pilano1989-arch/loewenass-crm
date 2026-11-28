@@ -216,7 +216,7 @@ def extend_handbook(pages, page, P, section):
     ], 'Kontakt- und Prämienstatus entsprechen dem tatsächlichen Vorgang. Eine neue Empfehlung ist weder automatisch ein Neukunde noch eine bereits erfüllte Prämie.')
 
     add('B16', 'Eine QM-Prüfung dokumentieren', staff, 'Qualitätssicherung → Prüfregister', [
-        'Die Qualitätssicherung mit dem aktiven Admin- oder Backoffice-Konto direkt öffnen. Ein Tagebuch-Passwort ist nicht erforderlich.',
+        'Die Qualitätssicherung mit dem aktiven Admin- oder Backoffice-Konto direkt öffnen. Eine Freigabe des Betriebstagebuchs ist nicht erforderlich.',
         '<b>Stichprobe erfassen</b> wählen. Die Akte und den tatsächlichen Prüfumfang selbst fachlich auswählen und prüfen.',
         'Tatsächliches Prüfdatum und eindeutigen Vorgangsbezug eintragen. Prüfumfang und Auswahlgrund festhalten.',
         'Bei den internen Prüfkriterien die angebotene Bewertung passend zur tatsächlichen Prüfung setzen. Nicht anwendbare Punkte nicht als erfolgreich geprüft ausgeben.',

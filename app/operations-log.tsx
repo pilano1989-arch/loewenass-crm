@@ -117,7 +117,7 @@ export default function OperationsLog({onReview}:{onReview?:(entry:OperationsEnt
       setSetupMissing(isMissingSetup(error));
       return toast.error(isMissingSetup(error) ? "Das V35-Datenbank-Query fehlt noch." : "Das Betriebstagebuch konnte nicht entsperrt werden.");
     }
-    if (data !== true) return toast.error("Das Passwort ist nicht korrekt.");
+    if (data !== true) return toast.error("Die PIN ist nicht korrekt. Nach 5 Fehlversuchen ist die PIN 15 Minuten gesperrt.");
     access.remember(password);
   };
 
@@ -128,14 +128,14 @@ export default function OperationsLog({onReview}:{onReview?:(entry:OperationsEnt
     if (title.length < 3) return toast.error("Bitte eine aussagekräftige Überschrift eingeben.");
     setSavingManual(true);
     const client = await getSupabaseClient();
-    const { error } = await client.rpc("la_add_operations_log_entry_v35", {
+    const { data, error } = await client.rpc("la_add_operations_log_entry_v35", {
       p_password: password,
       p_category: manualCategory,
       p_title: title,
       p_details: details || null,
     });
     setSavingManual(false);
-    if (error) return toast.error("Der Eintrag konnte nicht gespeichert werden.");
+    if (error || !data) return toast.error("Der Eintrag konnte nicht gespeichert werden. Bitte das Betriebstagebuch erneut mit der PIN entsperren.");
     setManualOpen(false);
     setManualCategory("betrieb");
     setManualTitle("");
@@ -165,20 +165,20 @@ export default function OperationsLog({onReview}:{onReview?:(entry:OperationsEnt
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#2c4b73]">Interne Verwaltung</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#092e5d]">Betriebstagebuch</h2>
-          <p className="mt-2 text-sm leading-6 text-[#718195]">Nur Admin · zusätzliche Freigabe erforderlich.</p>
+          <p className="mt-2 text-sm leading-6 text-[#718195]">Nur Admin · Freigabe mit deiner persönlichen CRM-PIN.</p>
         </div>
         <Card className="overflow-hidden border-0 shadow-[0_14px_44px_rgba(18,59,105,.12)]">
           <div className="h-2 bg-gradient-to-r from-[#092e5d] via-[#176b86] to-[#40638d]" />
           <CardHeader className="items-center text-center">
             <span className="grid size-14 place-items-center rounded-2xl bg-[#eef3f9] text-[#2c4b73]"><BookLock className="size-7" /></span>
             <CardTitle className="mt-2 text-[#092e5d]">Betriebstagebuch entsperren</CardTitle>
-            <CardDescription>Zusätzliche Adminfreigabe.</CardDescription>
+            <CardDescription>Gib deine persönliche CRM-PIN erneut ein.</CardDescription>
           </CardHeader>
           <CardContent>
             {setupMissing && <p role="alert" className="mb-4 rounded-xl border border-[#f0d4a3] bg-[#fff8e9] px-4 py-3 text-sm leading-6 text-[#7c5a1c]">Betriebstagebuch derzeit nicht verfügbar.</p>}
             <form onSubmit={unlock} className="grid gap-4">
-              <label className="field-label">Passwort<Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
-              <Button type="submit" disabled={unlocking || !password} className="bg-[#092e5d] font-bold hover:bg-[#16477c]">{unlocking ? <LoaderCircle className="animate-spin" /> : <LockKeyhole />} Entsperren</Button>
+              <label className="field-label">Persönliche CRM-PIN<Input type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={password} onChange={(event) => setPassword(event.target.value.replace(/\D/g, "").slice(0, 4))} autoComplete="off" required /></label>
+              <Button type="submit" disabled={unlocking || password.length !== 4} className="bg-[#092e5d] font-bold hover:bg-[#16477c]">{unlocking ? <LoaderCircle className="animate-spin" /> : <LockKeyhole />} Entsperren</Button>
             </form>
           </CardContent>
         </Card>

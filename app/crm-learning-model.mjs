@@ -69,7 +69,7 @@ const lessons = [
     'Nach einer Stunde ohne Aktivität wird der Ruhemodus automatisch aktiviert. Ein bloßer Tab-, Fenster- oder Browserwechsel löst keine sofortige Sperre aus. Die Sitzung ist auf zwölf Stunden begrenzt.',
     'Geschützte Verwaltungsaktionen und Mitarbeiterzugriffe auf Kundenexporte setzen eine entsperrte CRM-Sitzung voraus. Bei einer entsprechenden Meldung das CRM entsperren oder nach zwölf Stunden erneut anmelden. Eine bereits entsperrte Sitzung benötigt dafür keine weitere PIN.',
     'Teile Passwort und PIN nicht. Bei falschen Berechtigungen, verdächtigem Zugriff oder fehlenden Unterlagen die verantwortliche Person informieren und den Vorgang klären.',
-    'Geschützte Berechtigungsänderungen benötigen für Admin und Backoffice eine eigene PIN-Freigabe. Das Betriebstagebuch bleibt ein separater, zusätzlich geschützter Adminbereich.'
+    'Geschützte Berechtigungsänderungen benötigen für Admin und Backoffice eine eigene PIN-Freigabe. Das Betriebstagebuch bleibt ein separater Adminbereich und wird zusätzlich mit der persönlichen CRM-PIN freigegeben.'
   ], 'Finde den Ruhemodus und übe das persönliche Entsperren. Kläre, wen du bei einem Zugangs- oder Datenschutzproblem unmittelbar kontaktierst.'),
   lesson('contracts', 'Kundenarbeit', 'Verträge und Stammdaten', 'customers', 'Kunden → Verträge / Übersicht', [
     'Ordne einen Vertrag der richtigen Kundenakte zu. Kontrolliere Gesellschaft, Produkt, Nummer, Beitrag und Laufzeiten anhand der vorhandenen Unterlagen.',
@@ -122,7 +122,7 @@ const lessons = [
     'Führungskraft und aktuelle Karrierestufe werden beim Teammitglied gepflegt. Nach Abschluss des Onboardings wechselt der Status auf Aktiv; der Onboardingnachweis bleibt erhalten. Interne Teaminformationen stehen unter Teamnachrichten. Eine erforderliche fachliche Kenntnisnahme ist weiterhin gesondert nachzuweisen.'
   ], 'Finde ein Teammitglied mit Status Onboarding und erkläre, wo Führungskraft, Schlüssel und der spätere Onboardingnachweis zu finden sind.'),
   lesson('quality', 'Führung & Verwaltung', 'Prüfungen und Nachprüfungen', 'quality', 'Qualitätssicherung → Prüfaufträge / Prüfregister', [
-    'Admin und Backoffice öffnen die Qualitätssicherung ohne das Passwort des Betriebstagebuchs. Die Stichproben wählst und prüfst du fachlich selbst.',
+    'Admin und Backoffice öffnen die Qualitätssicherung ohne zusätzliche Freigabe des Betriebstagebuchs. Die Stichproben wählst und prüfst du fachlich selbst.',
     'Dokumentiere tatsächliches Prüfdatum, Umfang, Kriterien und Nachweise. Bei Abweichung sind Maßnahme und verantwortliche Person erforderlich. Gespeicherte Prüfvermerke werden durch Nachprüfungen ergänzt.',
     'Prüfaufträge aus Bewertungen unter vier Sternen besitzen Verantwortung, Fälligkeit und Status. Ein interner Hinweis als gelesen markiert schließt den Auftrag nicht.',
     'Ist eine tatsächliche Frist überschritten und noch offen, entsteht automatisch ein Qualitätscheck. Die Erkennung läuft auch bei geschlossenem CRM minütlich auf dem Server; nachträglich erfasste überschrittene Fristen werden direkt beim Speichern erkannt. Admin und Backoffice finden den gemeinsamen Check unter Start → Eigene Aufgaben sowie Qualitätssicherung → Prüfaufträge. Ein offener Check wird weitergeführt, statt doppelte Prüfaufträge anzulegen. Erkannte Fristen und Quellen bleiben zugeordnet.',
@@ -160,7 +160,7 @@ const lessons = [
     'Bei unklarer Einwilligung, Zuordnung oder Prämienberechtigung den Sachverhalt klären und keine unbestätigte Zusage machen.'
   ], 'Finde den Empfehlungsbereich und benenne die Prüfungen vor einer Status- oder Prämienfreigabe.', staff),
   lesson('journal', 'Führung & Verwaltung', 'Betriebstagebuch gezielt nutzen', 'operations', 'Betriebstagebuch · separater Adminbereich', [
-    'Öffne das Betriebstagebuch nur bei Bedarf mit der dafür vorgesehenen zusätzlichen Freigabe. Die normale Qualitätssicherung benötigt diesen Zugang nicht.',
+    'Öffne das Betriebstagebuch nur bei Bedarf. Es ist ausschließlich für Admins sichtbar; zum Entsperren gibst du deine persönliche CRM-PIN erneut ein. Ein eigenes Journalpasswort gibt es nicht mehr. Nach fünf falschen PIN-Eingaben ist die PIN 15 Minuten gesperrt. Die normale Qualitätssicherung benötigt diesen Zugang nicht.',
     'Das Journal zeigt geschäftliche Änderungen mit Zeitpunkt, handelnder Person und geänderten Feldnamen. Softwareveröffentlichungen gehören nicht hinein.',
     'Übernimm bei Bedarf ein Ereignis bewusst in eine fachliche QM-Prüfung. Ein protokollierter Vorgang ist noch kein Nachweis, dass sein Ergebnis richtig war. Auch der CRM-Lernfortschritt ist eine Selbstauskunft.'
   ], 'Unterscheide Änderungsnachweis und fachlichen Prüfnachweis. Zugangsdaten gehören nicht in Gesprächsnotizen oder Schulungsnachweise.', ['admin'])

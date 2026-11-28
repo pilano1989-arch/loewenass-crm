@@ -227,7 +227,7 @@ Ist die konkret übernommene Arbeit erledigt, im Vertretungsdialog das tatsächl
 
 Die letzte Zuweisung und ihr Ergebnis bleiben im Dialog sichtbar; bei mehreren Zuweisungen lässt sich die Historie aufklappen. In der Kundenprozessmaske öffnet **Vertretung ansehen** die Einträge auch nach Erledigung. Bis zu 50 vergangene Vertretungen werden angezeigt. Die einsetzende Führungskraft sowie Admin/Backoffice können eine Fehlzuweisung mit dokumentiertem Grund aufheben; das zählt nicht als Aufgabenerledigung.
 
-Bei einer unbestätigten Speicherung **Tatsächlichen Stand neu laden** verwenden. Nicht von einer erfolgreichen Zuweisung ausgehen, solange der Server sie nicht bestätigt hat. Änderungen sind mit Person, Zeitpunkt und geänderten Feldern im Betriebstagebuch nachvollziehbar; Freitextgründe und Ergebnisnotizen werden dort nicht als Rohinhalte kopiert. Der Vertretungsdialog verlangt kein zusätzliches Betriebstagebuch-Passwort und versendet keine E-Mail oder Asana-Aufgabe.
+Bei einer unbestätigten Speicherung **Tatsächlichen Stand neu laden** verwenden. Nicht von einer erfolgreichen Zuweisung ausgehen, solange der Server sie nicht bestätigt hat. Änderungen sind mit Person, Zeitpunkt und geänderten Feldern im Betriebstagebuch nachvollziehbar; Freitextgründe und Ergebnisnotizen werden dort nicht als Rohinhalte kopiert. Der Vertretungsdialog verlangt keine zusätzliche Freigabe des Betriebstagebuchs und versendet keine E-Mail oder Asana-Aufgabe.
 
 ## Datensicherung: vereinbarter Wochenlauf, Einrichtung offen
 

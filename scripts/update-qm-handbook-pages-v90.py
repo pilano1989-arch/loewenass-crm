@@ -46,7 +46,7 @@ def one_page(title,role,code,number,total,steps,note):
  d=fitz.open(stream=stream.getvalue(),filetype='pdf');assert len(d)==1;return d
 
 qm_steps=[
- '<b>Qualitätssicherung</b> mit dem normalen aktiven Admin- oder Backoffice-Konto öffnen. Das Prüfregister lädt direkt. Ein zusätzliches Tagebuch-Passwort ist nicht erforderlich.',
+ '<b>Qualitätssicherung</b> mit dem normalen aktiven Admin- oder Backoffice-Konto öffnen. Das Prüfregister lädt direkt. Eine zusätzliche Freigabe des Betriebstagebuchs ist nicht erforderlich.',
  '<b>Stichprobe erfassen</b> wählen. Den Vorgang und Prüfumfang selbst fachlich auswählen und die tatsächliche Prüfung durchführen.',
  'Tatsächliches Prüfdatum, eindeutigen Vorgangsbezug, Prüfumfang und Auswahlgrund eintragen. Eine Vorgangsnummer oder ein Asana-Link dient als Bezug.',
  'Alle fünf internen Kriterien bewerten: Vollständigkeit, Nachvollziehbarkeit, Plausibilität, Dokumentenzuordnung beziehungsweise Fassungen sowie Berechtigungen und Datenschutz. Nicht anwendbare Punkte entsprechend kennzeichnen.',
